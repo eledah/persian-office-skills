@@ -177,6 +177,20 @@ or break. Establish whether a duplicated object must be independent before
 editing its data. Disclose preservation limits rather than blindly rebuilding
 unsupported slide content. Retain supplied citations and source notes.
 
+For a template, match each intended slide to a source example by **content
+capacity**, not just its layout name. A three-column English comparison might
+fit only two Persian descriptions at the approved size. Try the longest real
+heading and one mixed token such as `نسخهٔ API v2.1` before filling the deck.
+Shorten the copy or pick another layout before shrinking the type.
+
+Build a replacement map keyed by source slide and `shape_id` (unique within a
+slide), not by the visible placeholder text. Walk inside groups; table cells,
+chart labels and notes are separate from ordinary shape text. Record a decision
+for each sample item: replace, keep or remove. Check for stale names, dates,
+footnotes and example numbers in notes as well as on slides. Do not remove
+master branding to clear a sample caption. If slide order changes, recheck
+internal links and section references against the **new** order.
+
 ### 2. Design the visual system
 
 Use 16:9 unless the user or template requires another size. Define semantic
@@ -255,7 +269,7 @@ alt text and titles where the target PowerPoint/OOXML workflow supports them.
 ### 6. Save and deliver
 
 After every create or edit operation, save to a new output path when possible
-and reopen it with `Presentation(output_path)`. Check:
+and reopen the saved file with `Presentation(output_path)`. Check:
 
 - intended slide count, order, layouts, and slide size;
 - all required titles, claims, labels, sources, and notes;
@@ -294,7 +308,11 @@ soffice --headless --convert-to pdf --outdir render deck.pptx
 pdftoppm -png render/deck.pdf render/slide
 ```
 
-Review every rendered slide with `vision_analyze` when available. Look for
+Review thumbnails in slide order to catch duplicated layouts, missing sections
+and inconsistent margins. Then inspect rendered slides at reading size. On an
+edited deck, compare changed slides with the same source slides rendered by the
+same application. Follow a numbered sequence from `۱` on the right, and trace
+one chart value from the embedded data to the plotted point and its label. Look for
 clipped or overlapping objects, incorrect RTL order, broken shaping or marks,
 font substitution, bad line breaks, unreadable contrast, dense text, chart
 labels, table columns, and inconsistent margins. When rendering tools are

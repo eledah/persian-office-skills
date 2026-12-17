@@ -189,7 +189,19 @@ show every slide in document flow. Decide explicitly whether tabs print all
 panels or only a selected view. The starter prints all tab panels with their
 visible headings so supporting content is not silently omitted. Keep dialogs'
 important content visible elsewhere if it must appear in the printed output.
-Do not promise pixel-identical browser PDF and screen rendering.
+Do not promise pixel-identical browser PDF and screen rendering. Wait for
+`document.fonts.ready` and image decoding before automated capture. Check the
+printed result for missing inactive panels, duplicate page breaks, and whether
+a Persian phrase and a Latin identifier can be selected in the right order.
+
+For an editable PowerPoint handoff, use the browser layout as a visual reference,
+not a slide-sized screenshot. Map each heading, paragraph, table and chart to
+native objects where feasible. Convert rendered rectangles relative to the
+slide container, not the browser viewport: `(rect.left - slide.left) / slide.width`
+is the horizontal fraction from the left, **even in RTL**. Do not mirror it again.
+Keep paragraph direction separate from geometry. Replace interactions with
+explicit states or a summary; preview the longest Persian heading in PowerPoint
+before converting the remaining slides.
 
 ## Environment and Python mirror
 

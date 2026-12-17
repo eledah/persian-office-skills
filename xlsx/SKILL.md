@@ -62,6 +62,14 @@ and useful constraints. Include an example row only when helpful and clearly
 separate it from live data and totals. Do not add fictitious sample records to
 an existing workbook or treat examples as real results.
 
+For a new financial model, label the scale in the header (`مبلغ (میلیون تومان)`)
+and document the source unit, conversion and rounding rule. Keep full precision
+unless the business rule rounds each line. If inputs are in ریال and the report
+is in تومان, put the confirmed conversion factor in a labeled cell, e.g.
+`'فرض‌ها'!$B$2`, and use `=C2/'فرض‌ها'!$B$2`. Keep the row relative and the
+factor fixed when filling down. Make editable inputs distinguishable with both
+a label and styling. Record source, date and page or cell for material inputs.
+
 ## Environment
 
 Use the Liara Python mirror at `https://package-mirror.liara.ir/repository/pypi/`
@@ -107,6 +115,13 @@ using an explicit translation policy. Do not apply this conversion to account
 numbers, phone numbers, postal codes, product codes, or values with meaningful
 leading zeroes: those are text. Number-format locale behavior varies across
 Excel and LibreOffice; do not promise Persian numeric glyphs on every client.
+
+For example, `۱٬۲۰۰٫۵` means `1200.5` with U+066C grouping and U+066B decimal;
+`۱۲٫۵٪` becomes `0.125`. Validate grouping **before** removing separators.
+Do not guess whether `/` in `۱۲/۵` means a decimal, a fraction or a date.
+Keep raw values alongside parsed data when cleaning uncertain records. For
+joins, compare normalized keys separately and report collisions rather than
+merging `علي` and `علی` on spelling alone.
 
 Use native dates for sortable Gregorian dates and format them as dates. Excel
 does not provide a portable native Jalali date type. When Jalali dates are
@@ -210,6 +225,52 @@ measurements. Wrapped rows need suitable heights; openpyxl does not auto-fit.
   the user intended a formula. Set the cell's `data_type = 's'` after assignment
   when needed. Apply equivalent care to CSV exports and their formula triggers.
   Never convert untrusted input into formulas, hyperlinks, or external links.
+
+## Verify a calculated workbook
+
+Decide whether a total covers **all** records (`SUM`) or **visible** records
+(`SUBTOTAL(109,D2:D3)`). Label the latter `جمع ردیف‌های نمایان`. Test the first
+and last data rows, one blank or zero input, and a negative adjustment where
+applicable. Change one assumption on a disposable copy: the expected outputs
+should move and unrelated periods should not. Reconcile one total independently
+in source units. A perfectly valid formula can still be wrong by a factor of ten.
+
+For the example above, a local calculation check on a trusted, ordinary `.xlsx`
+can use LibreOffice in a fresh directory and profile. Do not refresh untrusted
+links or enable macros. For Excel-specific features use Excel instead. Keep the
+source: conversion may rewrite formulas, formatting or unsupported objects.
+
+```bash
+work=$(mktemp -d) || exit 1
+soffice -env:UserInstallation="file://$work/profile" --headless \
+  --convert-to xlsx --outdir "$work" budget-fa.xlsx
+python3 - "$work/budget-fa.xlsx" <<'PY'
+import sys
+from openpyxl import load_workbook
+
+source = load_workbook('budget-fa.xlsx')
+formulas = load_workbook(sys.argv[1])
+values = load_workbook(sys.argv[1], data_only=True)
+for sheet in source:
+    for row in sheet.iter_rows():
+        for cell in row:
+            if cell.data_type != 'f':
+                continue
+            addr = cell.coordinate
+            result = values[sheet.title][addr]
+            if formulas[sheet.title][addr].data_type != 'f':
+                print(sheet.title, addr, 'formula lost')
+            if result.data_type == 'e' or result.value is None:
+                print(sheet.title, addr, 'error or blank cache:', result.value)
+print('جمع (تومان):', values['بودجه']['D4'].value)  # Expect 5400000.
+PY
+```
+
+Investigate reported cells by sheet and address. A blank can be an intentional
+empty result; a populated cache is not proof of freshness. Check the actual
+file being delivered. If only a temporary copy was calculated, say so: saving
+again with openpyxl can clear caches. Do not replace a complex template with a
+LibreOffice round trip merely to obtain cached results.
 
 ## Usability and editing
 

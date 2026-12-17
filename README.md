@@ -1,19 +1,21 @@
 # persian-office-skills
 
-Four self-contained Agent Skills for generating and editing Persian-first
-PowerPoint, Word, Excel, and interactive HTML presentations. Built for Persian/RTL and bilingual
+Six self-contained Agent Skills for clear Persian writing, PowerPoint, Word,
+Excel, PDF, and interactive HTML presentations. Built for Persian/RTL and bilingual
 work, with logical Unicode text, Persian-capable fonts, mixed-script handling,
 and format-specific layout instructions.
 
 | Folder | Skill | Library | Typical work |
 | --- | --- | --- | --- |
+| [`clear-persian-writing/`](clear-persian-writing/SKILL.md) | `clear-persian-writing` | No dependencies | Persian composition, editing, translation, and summaries |
 | [`pptx/`](pptx/SKILL.md) | `pptx` | `python-pptx` | Presentations, pitch decks, charts, slide templates |
 | [`docx/`](docx/SKILL.md) | `docx` | `python-docx` | Reports, letters, proposals, structured documents |
 | [`xlsx/`](xlsx/SKILL.md) | `xlsx` | `openpyxl` | Budgets, trackers, formulas, tabular reports |
+| [`pdf/`](pdf/SKILL.md) | `pdf` | Poppler, optional OCR and PDF tools | Searchable exports, scanned records, tables, forms |
 | [`html/`](html/SKILL.md) | `html` | HTML, CSS, JavaScript | Offline browser presentations, interactive slides |
 
 Each folder contains its own `SKILL.md` and can be installed independently.
-There is no root skill that loads all four workflows at once. The Word and
+There is no root skill that loads all workflows at once. The Word and
 Excel skills include working generation recipes and do not depend on resources
 outside their folders. The PowerPoint folder retains its builders, references,
 assets, examples, and optional diagnostic tools. The HTML skill includes a
@@ -29,15 +31,17 @@ as a skill, or copy it into the agent's skills directory. For example, for Pi:
 ```bash
 git clone https://github.com/eledah/persian-office-skills.git
 mkdir -p ~/.pi/agent/skills
-cp -R persian-office-skills/{pptx,docx,xlsx,html} ~/.pi/agent/skills/
+cp -R persian-office-skills/{clear-persian-writing,pptx,docx,xlsx,pdf,html} ~/.pi/agent/skills/
 ```
 
 For Hermes, install the skill entry points:
 
 ```bash
+hermes skills install https://raw.githubusercontent.com/eledah/persian-office-skills/main/clear-persian-writing/SKILL.md --name clear-persian-writing
 hermes skills install https://raw.githubusercontent.com/eledah/persian-office-skills/main/pptx/SKILL.md --name pptx
 hermes skills install https://raw.githubusercontent.com/eledah/persian-office-skills/main/docx/SKILL.md --name docx
 hermes skills install https://raw.githubusercontent.com/eledah/persian-office-skills/main/xlsx/SKILL.md --name xlsx
+hermes skills install https://raw.githubusercontent.com/eledah/persian-office-skills/main/pdf/SKILL.md --name pdf
 hermes skills install https://raw.githubusercontent.com/eledah/persian-office-skills/main/html/SKILL.md --name html
 ```
 
@@ -55,8 +59,9 @@ would cause duplicate skill selection.
 The HTML starter needs no Python packages or build step. For the Office skills,
 install only the library needed, or install all three Python libraries. Use the
 Liara mirror at `https://package-mirror.liara.ir/repository/pypi/`; pip uses its
-`simple/` index endpoint. All four skills specify this mirror for any Python
-packages installed during their workflows.
+`simple/` index endpoint. The PDF skill lists optional tools separately: Poppler for
+inspection, OCRmyPDF with Tesseract `fas` data for Persian scans, and libraries
+such as `pypdf` for forms. These are not installed by `requirements.txt`.
 
 ```bash
 python3 -m venv .venv
@@ -73,10 +78,16 @@ not embed fonts.
 
 Ask your agent to use the desired skill, for example:
 
+- **clear-persian-writing:** «این نامه را ساده‌تر و محترمانه بنویس. شرط پرداخت و مهلت اعتراض را عوض نکن.»
 - **pptx:** «یک ارائهٔ فارسی ۱۰ اسلایدی دربارهٔ نقشهٔ راه محصول بساز.»
 - **docx:** «این یادداشت‌ها را به یک گزارش رسمی فارسی با جدول و تیترهای منظم تبدیل کن.»
 - **xlsx:** «یک فایل بودجهٔ فارسی با مبالغ تومانی، فرمول جمع و فیلتر بساز.»
+- **pdf:** «این فاکتور اسکن‌شده را قابل جست‌وجو کن و شماره‌ها و مبالغ ریالی را با تصویر تطبیق بده.»
 - **html:** «یک ارائهٔ تعاملی فارسی و آفلاین با فهرست و ناوبری صفحه‌کلید بساز.»
+
+Use `clear-persian-writing` alone for prose or alongside a file skill. For
+example, ask it to turn a report into clear slide titles, then use `pptx` to
+build the deck. The writing skill governs wording, not file layout or data.
 
 Supply source material, templates, units, calendar requirements, and branding
 when relevant. Each skill instructs the agent to create the file directly;
@@ -89,9 +100,18 @@ that it did not actually establish. Excel formulas written by `openpyxl` need
 a spreadsheet calculation engine to populate results. LibreOffice can provide
 PDF previews, but its rendering is not identical to Microsoft Office.
 
+For work spanning formats, keep one source of truth. For example, when turning
+scanned invoices into a workbook and a slide deck, keep the page reference and
+raw identifier with each row, reconcile the workbook in the original currency,
+and use the same verified total, scale and reporting date in the deck. Check the
+exported PDF separately: editable text in Office does not guarantee searchable
+Persian in the export.
+
 ## Repository layout
 
 ```text
+clear-persian-writing/
+  SKILL.md
 pptx/
   SKILL.md
   scripts/
@@ -106,6 +126,8 @@ pptx/
 docx/
   SKILL.md
 xlsx/
+  SKILL.md
+pdf/
   SKILL.md
 html/
   SKILL.md

@@ -163,6 +163,29 @@ in named paragraph/character styles as well, rather than formatting body text
 while leaving headings or newly inserted paragraphs with English defaults.
 Do not overwrite an existing template's styles globally without a reason.
 
+## Review a Persian draft without losing the author's changes
+
+Distinguish a clean edit, comments and tracked revisions. For a review list,
+anchor each suggestion to a heading and a short exact quotation; page numbers
+shift when fonts change. Separate spelling fixes from changes in meaning.
+For example, `می شود` → `می‌شود` is a spacing edit, but `می‌تواند` → `باید`
+changes an obligation. Never silently apply the latter as proofreading.
+
+For precise edits, locate the passage by section and surrounding words. If
+Arabic ي/ك, spacing or ZWNJ variants complicate matching, normalize a **search
+copy** only and map the match back to original run offsets. Stop on ambiguous
+matches. Search table cells, headers and footers separately; `doc.paragraphs`
+is not a complete view of a package, especially inside revision markup.
+
+For tracked delivery, use Word's Track Changes while editing or compare the
+original and edited copies in Word when the source has no unresolved revisions.
+Setting `w:trackRevisions` after editing does not record past changes. A red
+font or strikethrough is not a revision. Verify on disposable copies that
+rejecting your changes restores the source text and accepting them produces
+the intended text, including ZWNJs and punctuation. Preserve earlier revisions.
+If the available editor cannot do that, disclose it and propose a change list
+rather than delivering a clean rewrite as a redline.
+
 ## Tables and lists
 
 For a right-leading Word table, set `table.table_direction = WD_TABLE_DIRECTION.RTL`
@@ -196,11 +219,19 @@ text to imitate an editable list.
 
 ## Delivery
 
+Reopen the saved copy. Check each replacement in context and look for leftover
+template markers, including in first-page headers and table cells. For package
+edits, check that affected relationship IDs resolve from the part that owns
+them. A link in a header need not use the main document's relationships.
+
 Save the `.docx` to an explicit output path and provide that file. Avoid building
 new tests or validators for ordinary document generation. If pagination matters
-and a renderer is available, export an optional PDF for preview:
+and LibreOffice Writer is installed, export an optional PDF for preview.
+Check that a new PDF exists; the `soffice` launcher alone does not establish
+that Writer can import DOCX.
 
 ```bash
+mkdir -p preview
 soffice --headless --convert-to pdf --outdir preview report-fa.docx
 ```
 
