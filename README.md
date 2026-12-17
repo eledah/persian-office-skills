@@ -45,7 +45,8 @@ hermes skills install https://raw.githubusercontent.com/eledah/persian-office-sk
 hermes skills install https://raw.githubusercontent.com/eledah/persian-office-skills/main/html/SKILL.md --name html
 ```
 
-The PowerPoint skill also uses sibling `scripts/`, `references/`, and `assets/`;
+Word and Excel include optional Python tools under `scripts/`; Word also has
+`references/`. PowerPoint uses sibling `scripts/`, `references/`, and `assets/`;
 the HTML skill uses `assets/starter.html`. If an installer downloads only
 `SKILL.md`, copy the entire relevant skill directory into its installed location. Run bundled builders from the
 installed `pptx/` directory so their relative asset paths resolve.
@@ -107,6 +108,19 @@ and use the same verified total, scale and reporting date in the deck. Check the
 exported PDF separately: editable text in Office does not guarantee searchable
 Persian in the export.
 
+## Optional Office tools
+
+Run these from the repository root with the relevant Office library installed.
+The reports may include private notes and deleted text; review them locally.
+
+| Command | Result |
+| --- | --- |
+| `python3 docx/scripts/review_docx_fa.py draft.docx` | Lists common Word revisions and comments as JSON. |
+| `python3 docx/scripts/suggest_edit_fa.py draft.docx edited.docx 'می شود' 'می‌شود' --author 'ویراستار'` | Proposes one tracked change in a plain body run, without overwriting a file. |
+| `python3 xlsx/scripts/check_formulas_fa.py budget.xlsx` | Checks cached results. Add `--recalculate` only for a trusted workbook with LibreOffice Calc installed. |
+| `python3 pptx/scripts/inventory_fa.py deck.pptx` | Lists slide objects, table text and notes as JSON. |
+| `python3 pptx/scripts/contact_sheet_fa.py render overview.png` | Arranges numbered `slide-N.png` previews right to left. |
+
 ## Repository layout
 
 ```text
@@ -125,8 +139,11 @@ pptx/
   research-report.md
 docx/
   SKILL.md
+  scripts/
+  references/
 xlsx/
   SKILL.md
+  scripts/
 pdf/
   SKILL.md
 html/
@@ -140,8 +157,8 @@ The original PowerPoint showcase is preserved in
 
 ## Development
 
-The existing PowerPoint tests remain available without making them part of
-the generation workflow:
+Run the PowerPoint and Word regression tests during development, not as a
+required step when generating a document:
 
 ```bash
 .venv/bin/python -m pip install --index-url https://package-mirror.liara.ir/repository/pypi/simple/ '.[test]'

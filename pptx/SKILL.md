@@ -177,6 +177,12 @@ or break. Establish whether a duplicated object must be independent before
 editing its data. Disclose preservation limits rather than blindly rebuilding
 unsupported slide content. Retain supplied citations and source notes.
 
+For a local, read-only JSON inventory, run
+`python3 scripts/inventory_fa.py template.pptx > inventory.json`.
+The object path lists group IDs followed by the shape ID. The inventory includes
+slide text, table cells and speaker notes; keep it private. Charts are flagged,
+not decoded. Inspect chart data, masters and inherited objects separately.
+
 For a template, match each intended slide to a source example by **content
 capacity**, not just its layout name. A three-column English comparison might
 fit only two Persian descriptions at the approved size. Try the longest real
@@ -303,11 +309,14 @@ bullets in run text are FAIL (use `buChar` via `set_bullet()` in
 When `soffice` and Poppler are available:
 
 ```bash
-mkdir -p render
-soffice --headless --convert-to pdf --outdir render deck.pptx
-pdftoppm -png render/deck.pdf render/slide
+render=$(mktemp -d) || exit 1
+soffice --headless --convert-to pdf --outdir "$render" deck.pptx
+pdftoppm -png "$render/deck.pdf" "$render/slide"
+python3 scripts/contact_sheet_fa.py "$render" "$render/overview.png"
 ```
 
+The optional Pillow contact sheet numbers rendered PDF pages from right to
+left. Hidden slides may not be exported, so compare against the inventory.
 Review thumbnails in slide order to catch duplicated layouts, missing sections
 and inconsistent margins. Then inspect rendered slides at reading size. On an
 edited deck, compare changed slides with the same source slides rendered by the

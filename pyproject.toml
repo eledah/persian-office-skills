@@ -20,4 +20,4 @@ dependencies = [
 test = ["pytest>=8,<10"]
 
 [tool.pytest.ini_options]
-testpaths = ["pptx/tests"]
+testpaths = ["pptx/tests", "docx/tests"]

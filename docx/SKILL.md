@@ -186,6 +186,28 @@ the intended text, including ZWNJs and punctuation. Preserve earlier revisions.
 If the available editor cannot do that, disclose it and propose a change list
 rather than delivering a clean rewrite as a redline.
 
+### Optional Word tools
+
+Run from this skill directory. Both scripts use `lxml`, installed with
+`python-docx`. Keep reports local: they can include deleted text and names.
+
+```bash
+python3 scripts/review_docx_fa.py report-fa.docx
+python3 scripts/suggest_edit_fa.py report-fa.docx review.docx 'پیشرفت' 'پیشرفت پروژه' --author 'ویراستار'
+python3 scripts/review_docx_fa.py review.docx
+```
+
+The reader lists insertions, deletions, moves and classic comments in common
+Word parts. Paragraph numbers count XML paragraphs within each part, not pages.
+It is not a full revision history or a formatting-change detector. The writer
+proposes **one** unique, literal, single-run replacement in an ordinary body
+paragraph of a plain, unsigned DOCX. Use an authorized reviewer name. It
+copies run formatting, so do not use it to switch script direction. It writes
+a new file only. Use Word instead for split runs, existing revisions, fields,
+protected documents and complex structures. Do not remove protections or
+flatten markup to make a rejected edit pass. See `references/word-xml-fa.md`
+for the package structure and verification steps.
+
 ## Tables and lists
 
 For a right-leading Word table, set `table.table_direction = WD_TABLE_DIRECTION.RTL`

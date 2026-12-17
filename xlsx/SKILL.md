@@ -241,30 +241,17 @@ links or enable macros. For Excel-specific features use Excel instead. Keep the
 source: conversion may rewrite formulas, formatting or unsupported objects.
 
 ```bash
-work=$(mktemp -d) || exit 1
-soffice -env:UserInstallation="file://$work/profile" --headless \
-  --convert-to xlsx --outdir "$work" budget-fa.xlsx
-python3 - "$work/budget-fa.xlsx" <<'PY'
-import sys
-from openpyxl import load_workbook
-
-source = load_workbook('budget-fa.xlsx')
-formulas = load_workbook(sys.argv[1])
-values = load_workbook(sys.argv[1], data_only=True)
-for sheet in source:
-    for row in sheet.iter_rows():
-        for cell in row:
-            if cell.data_type != 'f':
-                continue
-            addr = cell.coordinate
-            result = values[sheet.title][addr]
-            if formulas[sheet.title][addr].data_type != 'f':
-                print(sheet.title, addr, 'formula lost')
-            if result.data_type == 'e' or result.value is None:
-                print(sheet.title, addr, 'error or blank cache:', result.value)
-print('جمع (تومان):', values['بودجه']['D4'].value)  # Expect 5400000.
-PY
+python3 scripts/check_formulas_fa.py budget-fa.xlsx
+python3 scripts/check_formulas_fa.py --recalculate budget-fa.xlsx
 ```
+
+The first command reads only the existing caches. The second runs Calc on a
+trusted file and discards the converted output. Neither updates the input.
+The JSON report lists lost formulas, errors and blank results by address;
+exit status 1 means findings need review. This is not a test of business logic:
+for the sample above independently verify `بودجه!D4` is 5,400,000 تومان in the
+spreadsheet application. If only this Markdown file is installed, inspect a
+separate `data_only=True` load of the calculated copy instead.
 
 Investigate reported cells by sheet and address. A blank can be an intentional
 empty result; a populated cache is not proof of freshness. Check the actual
